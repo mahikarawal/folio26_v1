@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Case study: designing a digital experience for Sanctuary by Aarth, a luxury residential community.">
+<meta charset="utf-8">
+<title>Sanctuary by Aarth Case Study</title>
+<script src="/dc-runtime.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Faculty+Glyphic&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{--ivory:#F7F5EF;--ink:#22252B;--cream:#FCFAF5;--peri:#526BA1;--coral:#D66C55;--butter:#E0BA5A;--muted:#4A4F58;--line:rgba(34,37,43,.14)}
+html{scroll-behavior:smooth}
+body{margin:0}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:2.5px solid var(--peri);outline-offset:3px}
+.page{position:relative;overflow-x:clip;background:var(--ivory);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;padding-top:72px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(20px,5vw,64px)}
+.disp{font-family:'Faculty Glyphic',Georgia,serif;letter-spacing:-.01em;font-weight:400 !important;line-height:1.12 !important}
+.eyebrow{margin:0;font-size:13px;font-weight:600;letter-spacing:.14em;display:flex;align-items:center;gap:10px}
+.eyebrow i{width:10px;height:10px;border-radius:3px;display:inline-block}
+/* header (same as homepage) */
+.hdr{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(246,243,235,.92);backdrop-filter:blur(10px);transition:transform .35s ease,visibility 0s}
+.hdr.off{transform:translateY(-100%);visibility:hidden;transition:transform .35s ease,visibility 0s .35s}
+.hdr .in{height:72px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:'Faculty Glyphic',Georgia,serif;font-weight:400;font-size:21px;white-space:nowrap;justify-self:start}
+.logo span.dots{display:grid;grid-template-columns:repeat(2,8px);gap:3px}
+.logo span.dots b{width:8px;height:8px;border-radius:50%;display:block}
+.navc{display:flex;align-items:center;gap:6px;justify-self:center}
+.navr{display:flex;align-items:center;gap:2px;justify-self:end}
+.ul{position:relative;display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;text-decoration:none;font:500 16px/1 'DM Sans',system-ui,sans-serif;padding:12px 10px;color:var(--ink);background:transparent;border:0;cursor:pointer}
+.ul::after{content:"";position:absolute;left:10px;right:10px;bottom:8px;height:2px;background:var(--coral);transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
+.ul:hover::after,.ul:focus-visible::after{transform:scaleX(1)}
+.ibtn{width:44px;height:44px;padding:0;justify-content:center;transition:color .25s ease}
+.ibtn::after{display:none}
+.ibtn:hover{color:var(--coral)}
+.ibtn:focus-visible{color:var(--coral);outline:2.5px solid var(--peri);outline-offset:2px}
+.toast{position:absolute;top:50px;right:0;white-space:nowrap;background:var(--ink);color:var(--cream);font-size:13px;font-weight:500;padding:6px 12px;border-radius:8px}
+/* ghost back button + vertical LEGO reading progress (visible while scrolling down) */
+.cback{position:fixed;top:12px;left:0;right:0;z-index:49;pointer-events:none;opacity:0;transform:translateY(-10px);visibility:hidden;transition:opacity .3s ease,transform .3s ease,visibility 0s .3s}
+.cback.on{opacity:1;transform:none;visibility:visible;transition:opacity .3s ease,transform .3s ease,visibility 0s}
+.cback .back{pointer-events:auto;height:44px;padding:0 18px 0 14px;background:var(--ivory);border:1.5px solid var(--ink);border-radius:999px;transition:background .2s ease,color .2s ease}
+.cback .back::after{display:none}
+.cback .back:hover{background:var(--ink);color:var(--cream)}
+.cprog{position:fixed;right:clamp(8px,1.8vw,24px);top:50%;z-index:49;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;height:224px;gap:8px;opacity:0;transform:translateY(-50%);visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s .3s}
+.cprog.on{opacity:1;visibility:visible;transition:opacity .3s ease,visibility 0s}
+.prog{display:flex;flex-direction:column;width:16.5px;padding-top:4px;box-sizing:border-box}
+.seg{position:relative;margin-top:8px;transition:margin-top .45s cubic-bezier(.3,.9,.4,1)}
+.seg:first-child{margin-top:0}
+.seg.on{margin-top:0}
+.seg::before{content:"";position:absolute;top:-4px;left:50%;margin-left:-3.5px;width:7px;height:4px;border-radius:2px 2px 0 0;background:#D5D1C4;transition:background .3s ease}
+.seg.on::before{background:var(--peri)}
+.seg .bd{position:relative;z-index:1;display:block;height:12px;border-radius:3px;background:#E1DDD2;overflow:hidden}
+.seg.on:not(:first-child) .bd{border-top-left-radius:0;border-top-right-radius:0}
+.seg:has(+ .seg.on) .bd{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.seg .bd i{display:block;width:100%;background:var(--peri);height:0;transition:height .12s linear}
+.pct{font-size:11px;font-weight:600;color:#6B6F76;font-variant-numeric:tabular-nums}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-block;font-size:13px;font-weight:500;padding:4px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--cream)}
+/* case study building blocks (reusable) */
+.cs-top{padding:clamp(40px,6vw,88px) 0 0}
+.cs-h1{margin:20px 0 0;font-size:clamp(34px,5.4vw,72px);max-width:12em;text-wrap:balance}
+.cs-sub{margin:18px 0 0;font-size:clamp(17px,1.6vw,20px);font-weight:500;color:var(--peri)}
+.cs-sec{padding-top:clamp(72px,9vw,120px)}
+.cs-head{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+.cs-h2{margin:0;font-size:clamp(28px,3.8vw,46px);max-width:17em;text-wrap:balance}
+.cs-h3{margin:0;font-size:clamp(20px,2vw,26px)}
+.lead{margin:clamp(20px,2.4vw,28px) 0 0;max-width:680px;font-size:clamp(18px,1.6vw,20px);line-height:1.65;color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,5vw,72px);align-items:start}
+.two .lead{max-width:none}
+.body{margin:14px 0 0;max-width:680px;font-size:18px;line-height:1.7;color:var(--muted)}
+.brick{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:58px;height:34px;padding:0 14px;margin-top:6px;border-radius:5px;background:var(--b);color:var(--bt);font:700 15px 'DM Sans',sans-serif;box-sizing:border-box}
+.brick::before,.brick::after{content:"";position:absolute;top:-5px;width:12px;height:6px;border-radius:3px 3px 0 0;background:var(--b)}
+.brick::before{left:11px}
+.brick::after{right:11px}
+.brick.sm{min-width:40px;height:28px;font-size:13px;padding:0 10px}
+.brick.sm::before,.brick.sm::after{width:9px;height:5px;top:-4px}
+.brick.sm::before{left:8px}
+.brick.sm::after{right:8px}
+.block{margin-top:clamp(32px,4.5vw,56px)}
+.ph{width:100%;border-radius:16px}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 32px;margin:clamp(36px,5vw,56px) 0 0;padding:clamp(24px,3vw,36px) 0 0;border-top:1px solid var(--line)}
+.meta div{display:flex;flex-direction:column;gap:6px}
+.meta dt{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.meta dd a.meta-link{color:inherit;text-decoration:underline;text-decoration-color:rgba(34,37,43,.3);text-underline-offset:4px;text-decoration-thickness:1px;transition:color .2s,text-decoration-color .2s}
+.meta dd a.meta-link:hover{color:var(--coral);text-decoration-color:var(--coral)}
+.meta dd{margin:0;font-size:17px;line-height:1.5;font-weight:500}
+.g2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(12px,2vw,24px);align-items:start}
+.vtxt{display:flex;flex-direction:column;gap:4px}
+.vfig.v3{gap:clamp(16px,1.9vw,24px)}
+.vzoom{overflow:hidden;border-radius:16px}
+.vtxt .hd{display:flex;align-items:baseline;gap:10px}
+.vtxt .n{font-size:14px;font-weight:700;color:var(--peri)}
+.vtxt strong{font-size:17px;font-weight:600;line-height:1.3}
+.vtxt p{margin:0;font-size:15px;line-height:1.55;color:var(--muted)}
+.sr{display:flex;flex-direction:column;gap:clamp(28px,4vw,56px);margin-top:clamp(28px,4vw,48px)}
+.sr-r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,40px);align-items:center}
+.sr-t .ddn+p{margin-top:10px}
+.sr-t p{margin:0;font-size:18px;line-height:1.7;color:var(--muted)}
+.sr-t p strong{font-weight:600;color:var(--ink)}
+@media (max-width:860px){.sr-r{grid-template-columns:minmax(0,1fr)}.sr-r .sr-v{order:-1}}
+.vw{position:relative}
+.vctl{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;z-index:2}
+.vctl button{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(34,37,43,.14);background:var(--cream);color:var(--ink);cursor:pointer;transition:background .2s,color .2s}
+.vctl button{opacity:.5}
+.vctl button:hover{background:var(--ink);color:var(--cream);opacity:1}
+.vw:not(.is-playing) .ic-pause{display:none}
+.vw.is-playing .ic-play{display:none}
+.vfig{margin:0;display:flex;flex-direction:column;gap:12px}
+.vcap{font-size:14px;line-height:1.5;color:var(--muted)}
+.g2e{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+.g-a{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(12px,2vw,24px);align-items:start}
+.g-d{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+.stack{display:flex;flex-direction:column;gap:clamp(12px,2vw,24px)}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,72px);align-items:start}
+.pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.pts li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:18px 0;border-top:1px solid var(--line);font-size:18px;line-height:1.55}
+.pts li:last-child{border-bottom:1px solid var(--line)}
+.pts .n{font-size:14px;font-weight:700;color:var(--peri);padding-top:3px}
+.pts.plain li{grid-template-columns:minmax(0,1fr);font-size:17px;padding:14px 0;color:var(--muted)}
+.note{margin-top:clamp(20px,3vw,32px);padding:clamp(20px,3vw,32px);background:var(--cream);border:1px solid var(--line);border-radius:16px;max-width:760px}
+.note p{margin:0;font-size:17px;line-height:1.65;color:var(--muted)}
+.note strong{color:var(--ink)}
+.pages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,24px) clamp(12px,2vw,24px)}
+.pages figure{margin:0;display:flex;flex-direction:column;gap:10px}
+.pages figcaption{font-size:15px;font-weight:600;line-height:1.3}
+.part{padding-top:clamp(48px,6vw,80px)}
+.part-head{display:flex;align-items:center;gap:16px;margin-top:6px}
+.dd{margin-top:clamp(58px,7.2vw,96px);padding-top:0}
+.dd.first{margin-top:clamp(40px,5vw,64px)}
+.ddn{display:block;font-size:14px;line-height:24px;font-weight:700;color:var(--peri)}
+.dd-t{margin:10px 0 0;font-size:clamp(24px,2.6vw,32px)}
+.dd .dd-sub{line-height:24px !important;margin:0 0 14px;font-size:clamp(17px,1.5vw,19px);color:var(--peri)}
+.dd .body{max-width:none}
+.dd .pts li{grid-template-columns:28px minmax(0,1fr)}
+.dcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+.dcard{display:flex;flex-direction:column;gap:8px;padding:20px;background:var(--cream);border:1px solid rgba(34,37,43,.08);border-radius:12px}
+.dcard .hd{display:flex;align-items:baseline;gap:10px}
+.dcard .n{font-size:14px;font-weight:700;color:var(--peri)}
+.dcard strong{font-size:17px;font-weight:600;line-height:1.3}
+.dcard p{margin:0;font-size:15px;line-height:1.55;color:var(--muted)}
+.dcard p strong{font-size:inherit;line-height:inherit;font-weight:600;color:var(--ink)}
+.dd .pts li strong{font-weight:600}
+.dd .pts li,.dd .pts li:last-child{border-top:0;border-bottom:0}
+#decisions .cs-h2,#decisions .lead{max-width:none}
+.flow{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:clamp(20px,3vw,32px)}
+.flow .step{padding:14px 20px;border-radius:12px;background:var(--cream);border:1px solid var(--line);font-weight:600;font-size:16px}
+.flow .step.to{background:var(--peri);border-color:var(--peri);color:var(--cream)}
+.quotes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);margin-top:clamp(28px,4vw,48px)}
+.quote{padding:clamp(24px,3vw,36px);border-radius:20px;background:var(--cream);border:1px solid var(--line);display:flex;flex-direction:column;gap:16px}
+.quote p{margin:0;font-size:18px;line-height:1.65;color:var(--muted)}
+.end{padding:clamp(72px,9vw,120px) 0 clamp(40px,5vw,64px)}
+.endrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-top:28px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+@media (max-width:860px){
+.meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pages{grid-template-columns:repeat(2,minmax(0,1fr))}
+.split{grid-template-columns:minmax(0,1fr)}
+.two{grid-template-columns:minmax(0,1fr)}
+.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dcards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:720px){
+.hdr .in{display:flex;justify-content:space-between}
+.navc,.navr .t{display:none}
+.navr .resume{width:44px;padding:0;justify-content:center}
+.prog{width:12.1px}
+.cprog{right:6px}
+.g2,.g-a,.g-d,.g3,.g2e,.quotes{grid-template-columns:minmax(0,1fr)}
+.g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3 .ph:last-child{grid-column:1 / -1}
+.stack{flex-direction:row}
+.stack .ph{flex:1;min-width:0}
+}
+@media (max-width:480px){
+.meta{grid-template-columns:minmax(0,1fr)}
+.pct{display:none}
+.dcards{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+html{scroll-behavior:auto}
+.hdr,.cback,.cprog,.seg,.seg::before,.seg::after,.seg .bd i,.ul::after,.ibtn{transition:none !important}
+}
+/* scroll reveal */
+@keyframes rvIn{from{opacity:0;translate:0 18px}}
+.rv [data-rv]:not([data-in]){opacity:0}
+.rv [data-rv][data-in]{animation:rvIn .9s cubic-bezier(.22,.61,.36,1) var(--rvd,0s) backwards}
+@media (prefers-reduced-motion:reduce){
+.rv [data-rv]:not([data-in]){opacity:1}
+.rv [data-rv][data-in]{animation:none}
+}
+</style>
+</helmet>
+<div class="page">
+
+<header class="hdr {{hdrCls}}">
+<div class="wrap in">
+<a class="logo" href="/" aria-label="Mahika Rawal, back to homepage"><span class="dots" aria-hidden="true"><b style="background:#D66C55"></b><b style="background:#E0BA5A"></b><b style="background:#526BA1"></b><b style="background:#22252B"></b></span>Mahika Rawal</a>
+<nav class="navc" aria-label="Primary">
+<a class="ul" href="/">Work</a>
+<a class="ul" href="/">About</a>
+</nav>
+<div class="navr">
+<a class="ul resume" href="{{resumeUrl}}" target="_blank" rel="noopener" aria-label="Resume (opens in a new tab)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg><span class="t">Resume</span></a>
+<a class="ul ibtn lnk" href="{{linkedinUrl}}" aria-label="LinkedIn profile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"></rect><path d="M8 11v5M8 8v.01M12 16v-5m0 2.5a2.5 2.5 0 0 1 5 0V16"></path></svg></a>
+<span style="position:relative;display:inline-flex">
+<button class="ul ibtn" aria-label="Copy email address" onClick="{{copyEmail}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m4 8 8 5.5L20 8"></path></svg></button>
+<sc-if value="{{copied}}" hint-placeholder-val="{{false}}"><span class="toast" role="status">Email copied</span></sc-if>
+</span>
+</div>
+</div>
+</header>
+
+<div class="cback {{cbarCls}}">
+<div class="wrap">
+<a class="ul back" href="/" aria-label="Back to the homepage"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m0 0 6-6m-6 6 6 6"></path></svg>Back</a>
+</div>
+</div>
+
+<div class="cprog {{progCls}}">
+<div class="prog" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{pct}}">
+<sc-for list="{{bricks}}" as="b" hint-placeholder-count="10">
+<span class="seg {{b.cls}}"><span class="bd"><i style="height:{{b.w}}"></i></span></span>
+</sc-for>
+</div>
+<span class="pct" aria-hidden="true">{{pct}}%</span>
+</div>
+
+<main>
+<!-- 01 PROJECT OVERVIEW (reusable opening) -->
+<section class="cs-top" id="overview">
+<div class="wrap">
+<div class="pills"><span class="pill">Website Design</span><span class="pill">Digital Experience</span></div>
+<h1 class="disp cs-h1">Sanctuary by Aarth</h1>
+<div style="margin-top:clamp(40px,6vw,72px)">
+<div class="cs-head"><h2 class="disp cs-h2">Project Overview</h2></div>
+
+<p class="lead" style="width:100%;max-width:none">Sanctuary by Aarth is a luxury residential community, located in Kovalam, near Chennai. Spread across approximately 25 acres, the development brings together around 40 homes across five distinct villa types, alongside shared spaces and amenities.</p>
+<p class="body" style="width:100%;max-width:none">The goal was to create a website that could communicate the architecture, lifestyle and thinking behind the development, while giving prospective homeowners a more engaging way to explore it.</p>
+</div>
+<dl class="meta">
+<sc-for list="{{meta}}" as="m" hint-placeholder-count="6">
+<div><dt>{{m.label}}</dt><dd><sc-if value="{{m.notLink}}" hint-placeholder-val="{{true}}">{{m.value}}</sc-if><sc-if value="{{m.isLink}}" hint-placeholder-val="{{false}}"><a class="meta-link" href="{{m.href}}" target="_blank" rel="noopener">{{m.value}}</a></sc-if></dd></div>
+</sc-for>
+</dl>
+<div class="block" style="margin-top:clamp(40px,6vw,72px)">
+<video class="ph" data-hero-video="" src="/assets/ed751341dea66397265fc1ff91ba7d10.webm" muted="" loop="" playsinline="" preload="auto" style="display:block;aspect-ratio:1920/1040;object-fit:cover;background:#7C90B6"></video>
+</div>
+</div>
+</section>
+
+<!-- 02 THE CHALLENGE (reusable) -->
+<section class="cs-sec" id="challenge">
+<div class="wrap">
+<div class="two">
+<div>
+<div class="cs-head"><h2 class="disp cs-h2">The Challenge</h2></div>
+<p class="lead">The existing website had limited information about the development, with only a homepage and an about page. The project needed a much more comprehensive digital presence, spanning 10–15 pages.<br><br>The challenge was to help prospective buyers understand the development as a whole while appreciating what made each home unique, through an experience that felt more engaging and accessible than a conventional real estate brochure.</p>
+</div>
+<div>
+<div class="cs-head"><h2 class="disp cs-h2">My Role &amp; Collaboration</h2></div>
+<p class="lead">I was the sole designer, working with Aarth’s creative director and her team to shape the website’s visual direction. Through conversations and project material such as architectural drawings, renders and sketches, I built an understanding of the villas and the larger development, translating these into page layouts and responsive designs. I also designed the scroll interactions, animations and villa walkthroughs, collaborating with the developer and reviewing the build to refine layouts, transitions and visual details.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 03 DESIGN DECISIONS AND THEIR APPLICATION -->
+<section class="cs-sec" id="decisions">
+<div class="wrap">
+<div class="cs-head"><h2 class="disp cs-h2">Design decisions and their application</h2></div>
+<p class="lead">To bring together a large amount of architectural, spatial and lifestyle information without making it feel like a conventional property brochure, these decisions shaped how the content was organised, presented and experienced.</p>
+<div class="dd first">
+<div>
+<span class="ddn">01</span>
+<h3 class="disp dd-t">Let the experience lead, not the specifications</h3>
+<p class="body">The visual direction prioritised imagery, storytelling and space. Instead of leading with floor plans, specifications and property information, the website first introduced visitors to the development, its architecture and the experience of living there.</p>
+</div>
+<div style="margin-top:clamp(32px,4vw,48px)">
+<h4 class="disp dd-sub">How this translated into the website</h4>
+<p class="body" style="margin-top:0">The content was organised across distinct pages, each introducing a different aspect of Sanctuary. This gave each subject room to be explored, rather than presenting it as a list of property features.</p>
+<div class="sr"><div class="sr-r"><div class="sr-t"><span class="ddn">01</span><p class="srp"><strong>Life at Sanctuary</strong> introduced the larger development through its landscape, gardens, lakes, trails and outdoor spaces. The page showed how the natural surroundings and shared spaces shaped the larger community.</p></div><div class="sr-v"><div class="vw"><video class="ph" data-ctl-video="" src="/assets/6f19caab02798878559ff4587778103d.webm" muted="" playsinline="" preload="metadata" style="display:block;aspect-ratio:1896/1174;object-fit:cover;background:#7C90B6;border-radius:12px"></video><div class="vctl"><button type="button" data-v-toggle="" aria-label="Pause or play video"><svg class="ic-pause" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.5" width="3" height="11" rx="1"></rect><rect x="9.5" y="2.5" width="3" height="11" rx="1"></rect></svg><svg class="ic-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z"></path></svg></button><button type="button" data-v-restart="" aria-label="Restart video"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.7-3.8"></path><path d="M2.6 2.4v2.9h2.9"></path></svg></button></div></div></div></div><div class="sr-r"><div class="sr-v"><div class="vw"><video class="ph" data-ctl-video="" src="/assets/d71556c9b7eb86e1e3099ffddb9c460a.webm" muted="" playsinline="" preload="metadata" style="display:block;aspect-ratio:1896/1174;object-fit:cover;background:#DDA797;border-radius:12px"></video><div class="vctl"><button type="button" data-v-toggle="" aria-label="Pause or play video"><svg class="ic-pause" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.5" width="3" height="11" rx="1"></rect><rect x="9.5" y="2.5" width="3" height="11" rx="1"></rect></svg><svg class="ic-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z"></path></svg></button><button type="button" data-v-restart="" aria-label="Restart video"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.7-3.8"></path><path d="M2.6 2.4v2.9h2.9"></path></svg></button></div></div></div><div class="sr-t"><span class="ddn">02</span><p class="srp"><strong>Sanctuary Club</strong> presented the clubhouse and its spaces, like the wellness club, courtyard, library, gallery and café. This showed the range of amenities and how the clubhouse extended the living experience beyond the villas.</p></div></div><div class="sr-r"><div class="sr-t"><span class="ddn">03</span><p class="srp"><strong>Creators</strong>&nbsp;introduced the people and teams behind Sanctuary, giving visitors a glimpse into the thinking, expertise and creative work that went into bringing the development together.</p></div><div class="sr-v"><div class="vw"><video class="ph" data-ctl-video="" src="/assets/b43ad4b5048e014f220a0f6786071943.webm" muted="" playsinline="" preload="metadata" style="display:block;aspect-ratio:1896/1174;object-fit:cover;background:#E6D3A0;border-radius:12px"></video><div class="vctl"><button type="button" data-v-toggle="" aria-label="Pause or play video"><svg class="ic-pause" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.5" width="3" height="11" rx="1"></rect><rect x="9.5" y="2.5" width="3" height="11" rx="1"></rect></svg><svg class="ic-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z"></path></svg></button><button type="button" data-v-restart="" aria-label="Restart video"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.7-3.8"></path><path d="M2.6 2.4v2.9h2.9"></path></svg></button></div></div></div></div><div class="sr-r"><div class="sr-v"><div class="vw"><video class="ph" data-ctl-video="" src="/assets/73b9bdd32366b0f9f106d7ab5a5a6e8b.webm" muted="" playsinline="" preload="metadata" style="display:block;aspect-ratio:1896/1174;object-fit:cover;background:#DDE3F0;border-radius:12px"></video><div class="vctl"><button type="button" data-v-toggle="" aria-label="Pause or play video"><svg class="ic-pause" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.5" width="3" height="11" rx="1"></rect><rect x="9.5" y="2.5" width="3" height="11" rx="1"></rect></svg><svg class="ic-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z"></path></svg></button><button type="button" data-v-restart="" aria-label="Restart video"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.7-3.8"></path><path d="M2.6 2.4v2.9h2.9"></path></svg></button></div></div></div><div class="sr-t"><span class="ddn">04</span><p class="srp"><strong>Journal</strong> offered a space for stories around Sanctuary, its materials and surroundings. It offered another way to explore the project beyond the homes, with more context on the ideas and details.</p></div></div></div>
+</div>
+</div>
+<div class="dd">
+<div class="split">
+<div>
+<span class="ddn">02</span>
+<h3 class="disp dd-t">Designing for progressive storytelling</h3>
+<p class="body">A recurring consideration was how the information should unfold as visitors scrolled through a page. This shaped what should appear first, how images and text should work together, and how each section should lead into the next.</p>
+</div>
+<div>
+<h4 class="disp dd-sub">How this translated into the website</h4>
+<p class="body" style="margin-top:0">Scroll-based reveals and transitions were used to guide visitors through the content. This was particularly important on the villa pages, where a sequence of images and information introduced the home gradually.</p>
+<p class="body">For example, the walkthrough began with an architectural introduction, followed by the different spaces in the home. The concept and materials came next, with floor plans and specifications towards the end.</p>
+<p class="body">Placing the technical details later allowed visitors to first understand the home through its architecture and spaces before moving into measurements and practical information.</p>
+</div>
+</div>
+<div class="block">
+<div class="g2e"><figure class="vfig"><div class="vw"><video class="ph" data-ctl-video="" src="/assets/3e2d83897c2f7c86fa83beb90d2de0f6.webm" muted="" playsinline="" preload="auto" style="display:block;aspect-ratio:1920/1040;object-fit:cover;background:#3B404B"></video><div class="vctl"><button type="button" data-v-toggle="" aria-label="Pause or play video"><svg class="ic-pause" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.5" width="3" height="11" rx="1"></rect><rect x="9.5" y="2.5" width="3" height="11" rx="1"></rect></svg><svg class="ic-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z"></path></svg></button><button type="button" data-v-restart="" aria-label="Restart video"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.7-3.8"></path><path d="M2.6 2.4v2.9h2.9"></path></svg></button></div></div><figcaption class="vcap">Beginning of a villa page with architectural concept introduction</figcaption></figure><figure class="vfig"><div class="vw"><video class="ph" data-ctl-video="" src="/assets/e6ebddba3039eb40f03bf2b9837973c6.webm" muted="" playsinline="" preload="auto" style="display:block;aspect-ratio:1920/1040;object-fit:cover;background:#3B404B"></video><div class="vctl"><button type="button" data-v-toggle="" aria-label="Pause or play video"><svg class="ic-pause" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.5" width="3" height="11" rx="1"></rect><rect x="9.5" y="2.5" width="3" height="11" rx="1"></rect></svg><svg class="ic-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z"></path></svg></button><button type="button" data-v-restart="" aria-label="Restart video"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.7-3.8"></path><path d="M2.6 2.4v2.9h2.9"></path></svg></button></div></div><figcaption class="vcap">Technical detail towards the end of the same page</figcaption></figure></div>
+</div>
+</div>
+<div class="dd">
+<div>
+<span class="ddn">03</span>
+<h3 class="disp dd-t">Give five different homes a shared structure</h3>
+<p class="body">Sanctuary offered five villas, each with a distinct architectural concept. I used a consistent page structure for all five, giving visitors a familiar way to explore each home while allowing its content and visuals to reflect its individuality without making the villas feel interchangeable.</p>
+</div>
+<div style="margin-top:clamp(32px,4vw,48px)">
+<h4 class="disp dd-sub">How this translated into the website</h4>
+<p class="body" style="margin-top:0">Each villa page followed a similar sequence. While the structure remained familiar, the section layouts, imagery, architectural concepts and content gave each villa its own identity.</p>
+<div class="g2e" style="margin-top:clamp(28px,4vw,48px)"><div class="vfig v3"><div class="vw"><div class="vzoom"><video class="ph" data-ctl-video="" src="/assets/899dad6613ca3cc4458334d10bae9c77.webm" muted="" playsinline="" preload="metadata" style="display:block;transform:scale(1.15);transform-origin:center;aspect-ratio:1920/1040;object-fit:cover;background:#C9D3E6"></video></div><div class="vctl"><button type="button" data-v-toggle="" aria-label="Pause or play video"><svg class="ic-pause" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.5" width="3" height="11" rx="1"></rect><rect x="9.5" y="2.5" width="3" height="11" rx="1"></rect></svg><svg class="ic-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z"></path></svg></button><button type="button" data-v-restart="" aria-label="Restart video"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.7-3.8"></path><path d="M2.6 2.4v2.9h2.9"></path></svg></button></div></div><div class="vtxt"><div class="hd"><span class="n">a</span><strong>Architectural introduction</strong></div><p>A couple of renders or sketch along with a short introduction established the concept behind the home.</p></div></div><div class="vfig v3"><div class="vw"><video class="ph" data-ctl-video="" src="/assets/e7dcf2d4bf8f2d9da6593a4951c92317.mp4" muted="" playsinline="" preload="metadata" style="display:block;aspect-ratio:1920/1040;object-fit:cover;background:#E6D3A0"></video><div class="vctl"><button type="button" data-v-toggle="" aria-label="Pause or play video"><svg class="ic-pause" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.5" width="3" height="11" rx="1"></rect><rect x="9.5" y="2.5" width="3" height="11" rx="1"></rect></svg><svg class="ic-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z"></path></svg></button><button type="button" data-v-restart="" aria-label="Restart video"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.7-3.8"></path><path d="M2.6 2.4v2.9h2.9"></path></svg></button></div></div><div class="vtxt"><div class="hd"><span class="n">b</span><strong>Spatial walk</strong></div><p>A sequence of renders guided visitors through the property based on different areas or floors of the house.</p></div></div><div class="vfig v3"><div class="vw"><video class="ph" data-ctl-video="" src="/assets/30a64755266088e13e549e1c0f73984c.mp4" muted="" playsinline="" preload="metadata" style="display:block;aspect-ratio:1920/1040;object-fit:cover;background:#DDA797"></video><div class="vctl"><button type="button" data-v-toggle="" aria-label="Pause or play video"><svg class="ic-pause" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.5" width="3" height="11" rx="1"></rect><rect x="9.5" y="2.5" width="3" height="11" rx="1"></rect></svg><svg class="ic-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z"></path></svg></button><button type="button" data-v-restart="" aria-label="Restart video"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.7-3.8"></path><path d="M2.6 2.4v2.9h2.9"></path></svg></button></div></div><div class="vtxt"><div class="hd"><span class="n">c</span><strong>Concept and materials</strong></div><p>Dedicated sections explained the architectural thinking and materials used.</p></div></div><div class="vfig v3"><div class="vw"><video class="ph" data-ctl-video="" src="/assets/b3519d32362419153850a8153592e3c2.mp4" muted="" playsinline="" preload="metadata" style="display:block;aspect-ratio:1920/1040;object-fit:cover;background:#7C90B6"></video><div class="vctl"><button type="button" data-v-toggle="" aria-label="Pause or play video"><svg class="ic-pause" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.5" width="3" height="11" rx="1"></rect><rect x="9.5" y="2.5" width="3" height="11" rx="1"></rect></svg><svg class="ic-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z"></path></svg></button><button type="button" data-v-restart="" aria-label="Restart video"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.7-3.8"></path><path d="M2.6 2.4v2.9h2.9"></path></svg></button></div></div><div class="vtxt"><div class="hd"><span class="n">d</span><strong>Plans and specifications</strong></div><p>Floor plans, room details and property specifications provided the practical information.</p></div></div></div>
+</div>
+</div>
+<div class="dd">
+<div class="split">
+<div>
+<span class="ddn">04</span>
+<h3 class="disp dd-t">Use interactions to explain space and movement</h3>
+<p class="body">Some parts of the project were difficult to communicate through static images and text alone. The villa layouts, in particular, needed to help visitors understand how the spaces are related to one another. I explored scroll-based interactions and animations as a way to support this.</p>
+</div>
+<div>
+<h4 class="disp dd-sub">How this translated into the website</h4>
+<p class="body" style="margin-top:0">The villa walkthrough used sequential renders to take visitors through the home, while the moving floor-plan indicator connected each view to its approximate position in the layout.</p>
+<p class="body">Across other pages, scroll-based transitions helped determine how images and text appeared and how one section introduced the next. The intention was to make the movement through the website feel connected to the content being presented.</p>
+</div>
+</div>
+<div class="block">
+<div><div class="vw"><video class="ph" data-ctl-video="" src="/assets/85b96ead58642c8dd18cfccb3dd31eff.webm" muted="" playsinline="" preload="metadata" style="display:block;aspect-ratio:1896/978;object-fit:cover;background:#3B404B"></video><div class="vctl"><button type="button" data-v-toggle="" aria-label="Pause or play video"><svg class="ic-pause" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.5" width="3" height="11" rx="1"></rect><rect x="9.5" y="2.5" width="3" height="11" rx="1"></rect></svg><svg class="ic-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z"></path></svg></button><button type="button" data-v-restart="" aria-label="Restart video"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.7-3.8"></path><path d="M2.6 2.4v2.9h2.9"></path></svg></button></div></div></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 06 TEMPLATE TO CUSTOM -->
+
+
+<!-- 07 DESIGN THROUGH DEVELOPMENT -->
+<section class="cs-sec" id="development">
+<div class="wrap">
+<div class="cs-head"><h2 class="disp cs-h2">Design Through Development</h2></div>
+
+<div class="lead" style="max-width:none"><div><div></div><div><p style="width: 100%; position: static">The website was designed for desktop, tablet and mobile, with layouts and interactions adapted to suit each screen size. Design and development happened in parallel, with new pages being designed while earlier ones were already in development. I worked closely with the developer and client team to review the implementation, address changes and refine the experience as the site came together. My involvement was continuous rather than limited to the initial design phase.</p></div></div><div></div></div>
+
+
+</div>
+</section>
+
+<!-- 08 OUTCOME -->
+<section class="cs-sec" id="outcome">
+<div class="wrap">
+<div class="cs-head"><h2 class="disp cs-h2">Outcome and Reflection</h2></div>
+
+<div class="two" style="margin-top:clamp(28px,4vw,48px)">
+<div>
+<h3 class="disp cs-h3">The website became a communication tool before launch</h3>
+<p class="body">Before the public launch, the client team began using the site internally to introduce Sanctuary to vendors and collaborators. It offered a more tangible way to communicate the vision and help others understand what the team was building, rather than relying solely on brochures or presentations.</p>
+</div>
+<div>
+<h3 class="disp cs-h3">Reflection</h3>
+<p class="body">This project gave me the opportunity to work with architectural content and translate it into a digital experience. I had to understand the thinking behind each villa, find a way to present different concepts within a consistent website structure, and use imagery and interactions to help visitors understand the spaces. Working on the project from early explorations through development also gave me a better understanding of how design decisions evolve as a website comes together.</p>
+</div>
+</div>
+<div class="block">
+<h3 class="disp cs-h3">What I would explore further</h3>
+<p class="body" style="max-width:none">With more time and the opportunity to continue working on the live experience, I would be interested in understanding how prospective buyers navigate the website.</p>
+<ul class="body" style="max-width:none;padding-left:22px;list-style:disc">
+<li>Which parts of the development do visitors spend the most time exploring?</li>
+<li>Do visitors engage with the spatial walk and floor-plan interactions?</li>
+<li>Which villa pages generate the most interest?</li>
+<li>At what point do visitors decide to request a fact sheet or arrange a walkthrough?</li>
+<li>Are there areas where the storytelling could be simplified or made more informative?</li>
+</ul>
+<h3 class="disp cs-h3" style="margin:clamp(36px,5vw,56px) 0 0">Closing note</h3>
+<p class="body" style="max-width:none">Sanctuary was an exercise in turning a development with many different stories to tell into one connected website. It was rewarding to see the experience move from early visual explorations to a working site that the client team could use to share their vision.</p>
+</div>
+</div>
+</section>
+
+<section class="end">
+<div class="wrap">
+<div style="margin-bottom:28px"><a class="ul back" href="/" style="margin-left:-10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m0 0 6-6m-6 6 6 6"></path></svg>Back to selected work</a></div>
+<div class="endrow"><span>© 2026 Mahika Rawal</span><a class="ul" href="#overview" style="font-size:14px">Back to top</a></div>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":8000}}'>
+/* ---- Edit your content here ---- */
+const EMAIL = '[your-email@example.com]';
+const LINKEDIN_URL = 'https://www.linkedin.com/in/mahikarawal/';
+const RESUME_URL = '/assets/665aa915fe3af6c689ca8d8aa4c9bb00.pdf';
+
+/* Reusable opening: Project Overview, The Challenge, Establishing the Direction.
+   For the next case study, duplicate this file and swap these lists and the copy. */
+const META = [
+  { label: 'Domain', value: 'Luxury residential real estate', isLink: false, notLink: true },
+  { label: 'Team', value: 'Sole designer, Creative director, client team and developer', isLink: false, notLink: true },
+  { label: 'Timeline', value: '4–5 months', isLink: false, notLink: true },
+  { label: 'Link', value: 'sanctuarybyaarth.com', href: 'https://www.sanctuarybyaarth.com/', isLink: true, notLink: false }
+];
+const NEEDS = [
+  'Introduce the larger development and its philosophy.',
+  'Communicate the individuality of five different villa typologies.',
+  'Help prospective buyers understand the architecture and spaces without requiring architectural knowledge.',
+  'Create an immersive experience rather than feel like a conventional real estate brochure.',
+  'Encourage visitors to explore the development and eventually make an enquiry.'
+];
+const HIGHLIGHTS = [
+  'Visual storytelling through architectural renders, videos, sketches and imagery.',
+  'Editorial layouts and deliberate content sequencing.',
+  'A cohesive visual language across different types of pages.',
+  'Frequent design reviews and collaboration with the creative director.'
+];
+const PAGE_COLORS = ['#7C90B6', '#DDA797', '#E6D3A0', '#3B404B', '#DDE3F0', '#EADFC9', '#C9D3E6', '#E6DFD0'];
+const PAGES = ['Homepage', 'Life at Sanctuary', 'Sanctuary Club', 'Villa listing page', 'Five individual villa pages', 'Meet the Creators / About', 'Journal', 'Enquiry and other supporting pages'];
+const INVOLVEMENT = [
+  'Explaining design intent and interaction behaviour.',
+  'Reviewing implemented pages against the designs.',
+  'Checking typography, spacing, padding, line heights and image cropping.',
+  'Reviewing animations, transitions and visual details.',
+  'Identifying corrections and coordinating further changes with the developer and client.',
+  'Reviewing subsequent iterations before presenting them to the client.'
+];
+const pad = (n) => (n < 10 ? '0' + n : '' + n);
+
+class Component extends DCLogic {
+  componentDidMount() {
+    this._prev = 0;
+    this._on = (e) => {
+      const t = e && e.target;
+      let y, max;
+      if (t && t.nodeType === 1) { y = t.scrollTop; max = t.scrollHeight - t.clientHeight; }
+      else { const el = document.scrollingElement || document.documentElement; y = el.scrollTop; max = el.scrollHeight - el.clientHeight; }
+      const pct = max > 0 ? Math.max(0, Math.min(100, Math.round((y / max) * 100))) : 0;
+      let compact = this.state && this.state.compact;
+      const show = y > 48;
+      const d = y - this._prev;
+      if (y <= 48) { compact = false; this._prev = y; }
+      else if (d >= 4) { compact = true; this._prev = y; }
+      else if (d <= -4) { compact = false; this._prev = y; }
+      if (compact !== (this.state && this.state.compact) || pct !== (this.state && this.state.pct) || show !== (this.state && this.state.show)) this.setState({ compact: !!compact, pct, show });
+    };
+    try { document.addEventListener('scroll', this._on, true); } catch (e) {}
+    this._rv('main section');
+    this._vc = (e) => {
+      try {
+        const btn = e.target && e.target.closest && e.target.closest('[data-v-toggle],[data-v-restart]');
+        if (!btn) return;
+        const w = btn.closest('.vw'); const v = w && w.querySelector('video');
+        if (!v) return;
+        if (btn.hasAttribute('data-v-restart')) { v.currentTime = 0; v.dataset.up = '0'; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+        else if (v.paused || v.ended) { if (v.ended) v.currentTime = 0; v.dataset.up = '0'; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+        else { v.dataset.up = '1'; v.pause(); }
+      } catch (err) {}
+    };
+    this._vs = (e) => {
+      try {
+        const v = e.target;
+        if (!v || !v.matches || !v.matches('video[data-ctl-video]')) return;
+        const w = v.closest('.vw'); if (!w) return;
+        if (e.type === 'play' || e.type === 'playing') w.classList.add('is-playing'); else w.classList.remove('is-playing');
+      } catch (err) {}
+    };
+    try {
+      document.addEventListener('click', this._vc);
+      ['play', 'playing', 'pause', 'ended'].forEach((t) => document.addEventListener(t, this._vs, true));
+    } catch (e) {}
+    this._cTries = 0;
+    const hook2 = () => {
+      const vs = document.querySelectorAll('video[data-ctl-video]');
+      if (!vs.length) { if (this._cTries++ < 20) this._cT = setTimeout(hook2, 150); return; }
+      vs.forEach((v) => { try { v.pause(); v.currentTime = 0; } catch (e) {} });
+      if (!('IntersectionObserver' in window)) { vs.forEach((v) => { try { v.play(); } catch (e) {} }); return; }
+      this._cIO = new IntersectionObserver((en) => {
+        en.forEach((x) => {
+          const v = x.target;
+          if (x.isIntersecting) { if (v.dataset.up !== '1' && !v.ended) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } }
+          else { try { v.pause(); } catch (e) {} }
+        });
+      }, { threshold: 0.35 });
+      vs.forEach((v) => this._cIO.observe(v));
+    };
+    hook2();
+    this._vTries = 0;
+    const hook = () => {
+      const vs = document.querySelectorAll('video[data-hero-video]');
+      if (!vs.length) { if (this._vTries++ < 20) this._vT = setTimeout(hook, 150); return; }
+      vs.forEach((v) => { try { v.pause(); v.currentTime = 0; } catch (e) {} });
+      if (!('IntersectionObserver' in window)) { vs.forEach((v) => { try { v.play(); } catch (e) {} }); return; }
+      this._vIO = new IntersectionObserver((en) => {
+        en.forEach((x) => {
+          const v = x.target;
+          if (x.isIntersecting) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+          else { try { v.pause(); } catch (e) {} }
+        });
+      }, { threshold: 0.35 });
+      vs.forEach((v) => this._vIO.observe(v));
+    };
+    hook();
+  }
+  componentWillUnmount() {
+    try { this._rvStop && this._rvStop(); } catch (e) {}
+    try { document.removeEventListener('scroll', this._on, true); } catch (e) {}
+    clearTimeout(this._copy);
+    clearTimeout(this._vT);
+    clearTimeout(this._cT);
+    try { document.removeEventListener('click', this._vc); ['play', 'playing', 'pause', 'ended'].forEach((t) => document.removeEventListener(t, this._vs, true)); } catch (e) {}
+    try { this._cIO && this._cIO.disconnect(); } catch (e) {}
+    try { this._vIO && this._vIO.disconnect(); } catch (e) {}
+  }
+  _rv(rootsSel) {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const doc = document, html = doc.documentElement;
+      const vh = () => window.innerHeight || 800;
+      const reveal = (el) => { if (!el.hasAttribute('data-in')) el.setAttribute('data-in', ''); };
+      const io = ('IntersectionObserver' in window) ? new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } });
+      }, { threshold: 0.06, rootMargin: '0px 0px -6% 0px' }) : null;
+      const tag = (el, i) => {
+        el.setAttribute('data-rv', '');
+        el.style.setProperty('--rvd', Math.min(i, 3) * 0.08 + 's');
+        if (io) io.observe(el);
+      };
+      const walk = (el, depth) => {
+        const kids = Array.from(el.children).filter((c) => !/^(SCRIPT|STYLE|TEMPLATE)$/.test(c.tagName) && c.getBoundingClientRect().height > 0);
+        let i = 0;
+        kids.forEach((c) => {
+          if (c.hasAttribute('data-rv') || (c.closest && c.closest('[data-rv]'))) return;
+          const hasTagged = !!c.querySelector('[data-rv]');
+          const tall = c.offsetHeight > vh() * 0.9 && c.children.length > 0;
+          if ((hasTagged || tall) && depth < 5) { walk(c, depth + 1); return; }
+          tag(c, i++);
+        });
+      };
+      const scan = () => {
+        doc.querySelectorAll(rootsSel).forEach((r) => {
+          const w = r.querySelector(':scope > .wrap') || r;
+          walk(w, 0);
+        });
+        html.classList.add('rv');
+      };
+      const check = () => {
+        const h = vh();
+        doc.querySelectorAll('[data-rv]:not([data-in])').forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.top < h * 0.94 && r.bottom > 0) reveal(el);
+        });
+      };
+      let raf = 0;
+      const onS = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; check(); }); };
+      doc.addEventListener('scroll', onS, true);
+      window.addEventListener('resize', onS);
+      const ts = [60, 700, 1800, 3500].map((t) => setTimeout(() => { scan(); check(); }, t));
+      const iv = setInterval(check, 800);
+      this._rvStop = () => {
+        ts.forEach(clearTimeout); clearInterval(iv);
+        try { doc.removeEventListener('scroll', onS, true); window.removeEventListener('resize', onS); } catch (e) {}
+        try { io && io.disconnect(); } catch (e) {}
+      };
+    } catch (e) {}
+  }
+  renderVals() {
+    const s = this.state || {};
+    const pct = s.pct || 0;
+    const bricks = [];
+    for (let i = 0; i < 10; i++) {
+      const seg = Math.max(0, Math.min(100, (pct - i * 10) * 10));
+      bricks.push({ w: seg + '%', cls: seg > 0 ? 'on' : '' });
+    }
+    return {
+      hdrCls: s.compact ? 'off' : '',
+      cbarCls: s.compact ? 'on' : '',
+      progCls: s.show ? 'on' : '',
+      pct,
+      bricks,
+      copied: !!s.copied,
+      linkedinUrl: LINKEDIN_URL,
+      resumeUrl: RESUME_URL,
+      meta: META,
+      needs: NEEDS.map((text, i) => ({ n: pad(i + 1), text })),
+      highlights: HIGHLIGHTS.map((text, i) => ({ n: pad(i + 1), text })),
+      pages: PAGES.map((name, i) => ({ name, color: PAGE_COLORS[i % PAGE_COLORS.length] })),
+      involvement: INVOLVEMENT.map((text) => ({ text })),
+      copyEmail: () => {
+        try { navigator.clipboard.writeText(EMAIL); } catch (e) {}
+        this.setState({ copied: true });
+        clearTimeout(this._copy);
+        this._copy = setTimeout(() => this.setState({ copied: false }), 1800);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
