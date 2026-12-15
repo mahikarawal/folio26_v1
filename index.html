@@ -39,7 +39,8 @@ a{color:inherit}
 .ibtn{transition:color .25s ease}
 .ibtn:hover{color:var(--coral)}
 .ibtn:focus-visible{color:var(--coral);outline:2.5px solid var(--peri);outline-offset:2px}
-.toast{position:absolute;top:50px;right:0;white-space:nowrap;background:var(--ink);color:var(--cream);font-size:13px;font-weight:500;padding:6px 12px;border-radius:8px}
+.toast{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s linear .3s;position:absolute;top:50px;right:0;white-space:nowrap;background:var(--ink);color:var(--cream);font-size:13px;font-weight:500;padding:6px 12px;border-radius:8px}
+.toast.show{opacity:1;visibility:visible;transition:opacity .25s ease,visibility 0s}
 .menubtn{display:none}
 .mpanel{display:none}
 a:focus-visible,button:focus-visible{outline:2.5px solid var(--peri);outline-offset:3px}
@@ -52,8 +53,8 @@ a:focus-visible,button:focus-visible{outline:2.5px solid var(--peri);outline-off
 .cta svg{transition:transform .25s ease}
 .cta:hover svg{transform:translateY(3px)}
 .herorow{display:flex;align-items:center;justify-content:space-between;gap:28px 40px;flex-wrap:wrap}
-.streetwrap{position:relative;margin-top:clamp(40px,5.5vw,84px)}
-.street{display:block;width:100%;height:clamp(255px,28.125vw,620px);filter:saturate(.86)}
+.streetwrap{position:relative;margin-top:var(--sg,clamp(40px,5.5vw,84px))}
+.street{display:block;width:var(--sw,100%);margin:0 auto;height:var(--sh,clamp(255px,28.125vw,620px));filter:saturate(.86)}
 /* scene */
 .gl{color:#22252B;fill:#22252B;transition:color .4s ease,fill .4s ease}
 .bld:hover .gl,.bld:focus .gl{color:#F0D488;fill:#F0D488}
@@ -88,6 +89,10 @@ a:focus-visible,button:focus-visible{outline:2.5px solid var(--peri);outline-off
 .cam{transform-origin:572px 269px}
 .pc{transform-box:fill-box;transform-origin:center}
 .intro{z-index:50}
+.streetwrap.intro .bld,.streetwrap.intro .hot{pointer-events:none}
+.streetwrap.intro .tipg{opacity:0 !important;transform:translateY(6px) !important}
+html.ldlock{overflow:hidden !important;scrollbar-gutter:stable}
+html{scrollbar-gutter:stable}
 .intro .pc{animation:drop .95s cubic-bezier(.23,.68,.25,1) both;animation-delay:var(--d)}
 .intro .cam{animation:camOut 1.35s cubic-bezier(.45,.05,.2,1) 1.35s both}
 .intro .rest{animation:restIn 1.2s cubic-bezier(.3,.1,.2,1) 1.55s both}
@@ -143,7 +148,7 @@ a:focus-visible,button:focus-visible{outline:2.5px solid var(--peri);outline-off
 .exp .bl{margin:0;max-width:680px;font-size:16px;line-height:1.6;color:var(--muted)}
 /* gallery strip */
 .strip{position:relative;overflow:hidden;padding:44px 0 64px;margin-top:8px}
-.track{display:flex;width:max-content;animation:tick 60.5s linear infinite;animation-play-state:paused}
+.track{display:flex;width:max-content;animation:tick 50.4167s linear infinite;animation-play-state:paused}
 .strip.go .track{animation-play-state:running}
 .strip:hover .track,.strip:focus-within .track{animation-play-state:paused}
 .set{display:flex;align-items:center;padding-left:18px}
@@ -273,16 +278,16 @@ html{scroll-behavior:auto}
 </nav>
 <div class="navr">
 <a class="ul resume" href="{{resumeUrl}}" target="_blank" rel="noopener" aria-label="Resume (opens in a new tab)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg><span class="t">Resume</span></a>
-<a class="ul ibtn lnk" href="https://www.linkedin.com/in/mahikarawal/" aria-label="LinkedIn profile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"></rect><path d="M8 11v5M8 8v.01M12 16v-5m0 2.5a2.5 2.5 0 0 1 5 0V16"></path></svg></a>
+<a class="ul ibtn lnk" href="https://www.linkedin.com/in/mahikarawal/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile (opens in a new tab)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"></rect><path d="M8 11v5M8 8v.01M12 16v-5m0 2.5a2.5 2.5 0 0 1 5 0V16"></path></svg></a>
 <span style="position:relative;display:inline-flex">
 <button class="ul ibtn" aria-label="Copy email address" onClick="{{copyEmail}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m4 8 8 5.5L20 8"></path></svg></button>
-<sc-if value="{{copied}}" hint-placeholder-val="{{false}}"><span class="toast" role="status">Email copied</span></sc-if>
+<span class="toast {{toastCls}}" role="status" aria-live="polite">Email copied</span>
 </span>
 <button class="ul ibtn menubtn" aria-label="Open menu" onClick="{{toggleMenu}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
 </div>
 </div>
 <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
-<div class="mpanel"><a href="#work" onClick="{{closeMenu}}">Work</a><a href="#about" onClick="{{closeMenu}}">About</a><a href="{{resumeUrl}}" target="_blank" rel="noopener">Resume</a><a href="{{linkedinUrl}}">LinkedIn</a></div>
+<div class="mpanel"><a href="#work" onClick="{{closeMenu}}">Work</a><a href="#about" onClick="{{closeMenu}}">About</a><a href="{{resumeUrl}}" target="_blank" rel="noopener">Resume</a><a href="{{linkedinUrl}}" target="_blank" rel="noopener noreferrer">LinkedIn</a></div>
 </sc-if>
 </header>
 
@@ -751,8 +756,8 @@ html{scroll-behavior:auto}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"playOnce":{"editor":"boolean","default":true,"section":"Intro"},"$preview":{"width":1280,"height":5600}}'>
 /* ---- Edit your content here ---- */
-const EMAIL = '[your-email@example.com]';
-const LINKEDIN_URL = '#linkedin';   // e.g. https://www.linkedin.com/in/your-handle
+const EMAIL = 'mahikastudio20@gmail.com';
+const LINKEDIN_URL = 'https://www.linkedin.com/in/mahikarawal/';   // e.g. https://www.linkedin.com/in/your-handle
 const RESUME_URL = '/assets/665aa915fe3af6c689ca8d8aa4c9bb00.pdf';       // link to your resume PDF
 const EXPERIENCE = [
   { company: 'Artem HealthTech Pvt. Ltd.', role: 'UI/UX Designer', location: 'Ahmedabad', dates: 'June 2024 – March 2026', points: [
@@ -816,10 +821,81 @@ class Component extends DCLogic {
       this._sIO.observe(el);
     };
     hookStrip();
+    this._initHeroFit();
     let reduce = false;
     try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
     if (reduce) { this.setState({ intro: false }); return; }
-    this._intro = setTimeout(() => this.setState({ intro: false }), 3000);
+    this._lockScroll();
+    this._intro = setTimeout(() => { this.setState({ intro: false }); this._unlockScroll(); }, 3000);
+    this._introSafe = setTimeout(() => this._unlockScroll(), 4500);
+  }
+  _lockScroll() {
+    if (this._locked) return;
+    this._locked = true;
+    try { window.scrollTo(0, 0); } catch (e) {}
+    const stop = (e) => { if (e.cancelable) e.preventDefault(); };
+    const keys = { 32: 1, 33: 1, 34: 1, 35: 1, 36: 1, 37: 1, 38: 1, 39: 1, 40: 1 };
+    this._lkKey = (e) => { if (keys[e.keyCode] && !(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) stop(e); };
+    this._lkStop = stop;
+    this._lkScroll = () => { if (window.scrollX || window.scrollY) window.scrollTo(0, 0); };
+    try {
+      document.documentElement.classList.add('ldlock');
+      window.addEventListener('wheel', stop, { passive: false });
+      window.addEventListener('touchmove', stop, { passive: false });
+      window.addEventListener('keydown', this._lkKey, { passive: false });
+      window.addEventListener('scroll', this._lkScroll);
+    } catch (e) {}
+    this._lkPh = () => this._unlockScroll();
+    this._lkPs = (e) => { if (e.persisted && this._introActive()) this._lockScroll(); };
+    try { window.addEventListener('pagehide', this._lkPh); window.addEventListener('pageshow', this._lkPs); } catch (e) {}
+  }
+  _introActive() { return !!(this.state && this.state.intro !== false); }
+  _unlockScroll() {
+    if (!this._locked) return;
+    this._locked = false;
+    try {
+      document.documentElement.classList.remove('ldlock');
+      window.removeEventListener('wheel', this._lkStop, { passive: false });
+      window.removeEventListener('touchmove', this._lkStop, { passive: false });
+      window.removeEventListener('keydown', this._lkKey, { passive: false });
+      window.removeEventListener('scroll', this._lkScroll);
+      window.removeEventListener('pagehide', this._lkPh);
+      window.removeEventListener('pageshow', this._lkPs);
+    } catch (e) {}
+  }
+  _initHeroFit() {
+    const root = document.documentElement;
+    const clear = () => { ['--sh', '--sg', '--sw'].forEach((k) => root.style.removeProperty(k)); };
+    const fit = () => {
+      try {
+        const W = window.innerWidth, H = window.innerHeight;
+        const wrap = document.querySelector('.hero .wrap');
+        if (!wrap || W < 900 || H < 400) { clear(); return; }
+        const R = 0.28125;
+        const top = wrap.getBoundingClientRect().bottom + (window.pageYOffset || 0);
+        const gapPref = Math.min(84, Math.max(40, W * 0.055));
+        const hNat = Math.min(620, Math.max(255, W * R));
+        const avail = H - top;
+        const gapMin = 24, gapMax = 120;
+        let gap, h = hNat, w = '';
+        if (avail >= hNat + gapPref) { gap = Math.min(gapMax, avail - hNat); gap = Math.max(gap, gapPref); }
+        else if (avail >= hNat + gapMin) { gap = avail - hNat; }
+        else {
+          gap = gapMin;
+          h = Math.max(150, avail - gapMin);
+          w = Math.min(W, h / R);
+        }
+        root.style.setProperty('--sg', Math.round(gap) + 'px');
+        root.style.setProperty('--sh', Math.round(h) + 'px');
+        if (w && w < W) root.style.setProperty('--sw', Math.round(w) + 'px'); else root.style.removeProperty('--sw');
+      } catch (e) {}
+    };
+    this._fitHero = () => { clearTimeout(this._fitRaf); this._fitRaf = setTimeout(fit, 30); };
+    fit();
+    try { window.addEventListener('resize', this._fitHero); window.addEventListener('orientationchange', this._fitHero); } catch (e) {}
+    try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); } catch (e) {}
+    this._fitT1 = setTimeout(fit, 300); this._fitT2 = setTimeout(fit, 1500);
+    this._fitClear = clear;
   }
   _initReveal() {
     try {
@@ -849,7 +925,7 @@ class Component extends DCLogic {
     } catch (e) {}
   }
   componentWillUnmount() {
-    try { this._rvStop && this._rvStop(); } catch (e) {} clearTimeout(this._rvT); clearTimeout(this._rvT2); clearTimeout(this._rvT3); try { this._io && this._io.disconnect(); } catch (e) {} clearTimeout(this._sT); clearTimeout(this._tipT); clearTimeout(this._tipT2); try { document.removeEventListener('mouseover', this._tipH); document.removeEventListener('focusin', this._tipH); } catch (e) {} try { this._sIO && this._sIO.disconnect(); } catch (e) {} clearTimeout(this._intro); clearTimeout(this._copy); clearTimeout(this._re); }
+    try { this._rvStop && this._rvStop(); } catch (e) {} clearTimeout(this._rvT); clearTimeout(this._rvT2); clearTimeout(this._rvT3); try { this._io && this._io.disconnect(); } catch (e) {} clearTimeout(this._sT); clearTimeout(this._tipT); clearTimeout(this._tipT2); try { document.removeEventListener('mouseover', this._tipH); document.removeEventListener('focusin', this._tipH); } catch (e) {} try { this._sIO && this._sIO.disconnect(); } catch (e) {} clearTimeout(this._intro); clearTimeout(this._introSafe); this._unlockScroll(); try { window.removeEventListener('resize', this._fitHero); window.removeEventListener('orientationchange', this._fitHero); clearTimeout(this._fitRaf); clearTimeout(this._fitT1); clearTimeout(this._fitT2); this._fitClear && this._fitClear(); } catch (e) {} clearTimeout(this._copy); clearTimeout(this._re); }
   _rv(rootsSel) {
     try {
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -909,6 +985,7 @@ class Component extends DCLogic {
       intro,
       introClass: intro ? 'intro' : '',
       copied: !!s.copied,
+      toastCls: s.copied ? 'show' : '',
       copyLabel: s.copied ? 'Email copied' : 'Copy my email',
       menuOpen: !!s.menu,
       email: EMAIL,
@@ -918,10 +995,26 @@ class Component extends DCLogic {
       toggleMenu: () => this.setState({ menu: !s.menu }),
       closeMenu: () => this.setState({ menu: false }),
       copyEmail: () => {
-        try { navigator.clipboard.writeText(EMAIL); } catch (e) {}
-        this.setState({ copied: true });
-        clearTimeout(this._copy);
-        this._copy = setTimeout(() => this.setState({ copied: false }), 1800);
+        const done = () => {
+          this.setState({ copied: true });
+          clearTimeout(this._copy);
+          this._copy = setTimeout(() => this.setState({ copied: false }), 2000);
+        };
+        const fallback = () => {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = EMAIL; ta.setAttribute('readonly', '');
+            ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+            document.body.appendChild(ta); ta.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (ok) done();
+          } catch (e) {}
+        };
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(EMAIL).then(done, fallback);
+          else fallback();
+        } catch (e) { fallback(); }
       },
       replay: () => {
         try { window.scrollTo(0, 0); } catch (e) {}
