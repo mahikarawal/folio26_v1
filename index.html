@@ -824,6 +824,8 @@ class Component extends DCLogic {
     this._initHeroFit();
     let reduce = false;
     try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    this._trackCaseNav();
+    if (this._skipIntroOnce()) { this.setState({ intro: false }); this._goWork(); return; }
     if (reduce) { this.setState({ intro: false }); return; }
     this._lockScroll();
     this._intro = setTimeout(() => { this.setState({ intro: false }); this._unlockScroll(); }, 3000);
@@ -848,6 +850,47 @@ class Component extends DCLogic {
     this._lkPh = () => this._unlockScroll();
     this._lkPs = (e) => { if (e.persisted && this._introActive()) this._lockScroll(); };
     try { window.addEventListener('pagehide', this._lkPh); window.addEventListener('pageshow', this._lkPs); } catch (e) {}
+  }
+  _skipIntroOnce() {
+    if (this._skip !== undefined) return this._skip;
+    let skip = false;
+    try {
+      let nav = '';
+      try { const e = performance.getEntriesByType('navigation')[0]; nav = e ? e.type : ''; } catch (e) {}
+      let left = false;
+      try { left = sessionStorage.getItem('mr_left_home') === '1'; sessionStorage.removeItem('mr_left_home'); } catch (e) {}
+      if (location.hash === '#work' && nav !== 'reload') skip = true;
+      else if (nav === 'back_forward' && left) skip = true;
+    } catch (e) {}
+    this._skip = skip;
+    return skip;
+  }
+  _goWork() {
+    try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+    let moved = false;
+    const stopIfUser = () => { moved = true; };
+    const go = () => {
+      if (moved) return;
+      try { const el = document.getElementById('work'); if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' }); } catch (e) {}
+    };
+    try { ['wheel', 'touchstart', 'keydown'].forEach((t) => window.addEventListener(t, stopIfUser, { once: true, passive: true })); } catch (e) {}
+    go();
+    try { requestAnimationFrame(go); } catch (e) {}
+    this._gw1 = setTimeout(go, 200); this._gw2 = setTimeout(go, 700);
+    try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); } catch (e) {}
+    this._gw3 = setTimeout(() => { try { ['wheel', 'touchstart', 'keydown'].forEach((t) => window.removeEventListener(t, stopIfUser)); } catch (e) {} }, 1500);
+  }
+  _trackCaseNav() {
+    this._navClick = (e) => {
+      try {
+        const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a || a.target === '_blank') return;
+        const u = new URL(a.getAttribute('href'), location.href);
+        if (u.origin !== location.origin || u.pathname === location.pathname) return;
+        sessionStorage.setItem('mr_left_home', '1');
+      } catch (err) {}
+    };
+    try { document.addEventListener('click', this._navClick, true); } catch (e) {}
   }
   _introActive() { return !!(this.state && this.state.intro !== false); }
   _unlockScroll() {
@@ -925,7 +968,7 @@ class Component extends DCLogic {
     } catch (e) {}
   }
   componentWillUnmount() {
-    try { this._rvStop && this._rvStop(); } catch (e) {} clearTimeout(this._rvT); clearTimeout(this._rvT2); clearTimeout(this._rvT3); try { this._io && this._io.disconnect(); } catch (e) {} clearTimeout(this._sT); clearTimeout(this._tipT); clearTimeout(this._tipT2); try { document.removeEventListener('mouseover', this._tipH); document.removeEventListener('focusin', this._tipH); } catch (e) {} try { this._sIO && this._sIO.disconnect(); } catch (e) {} clearTimeout(this._intro); clearTimeout(this._introSafe); this._unlockScroll(); try { window.removeEventListener('resize', this._fitHero); window.removeEventListener('orientationchange', this._fitHero); clearTimeout(this._fitRaf); clearTimeout(this._fitT1); clearTimeout(this._fitT2); this._fitClear && this._fitClear(); } catch (e) {} clearTimeout(this._copy); clearTimeout(this._re); }
+    try { this._rvStop && this._rvStop(); } catch (e) {} clearTimeout(this._rvT); clearTimeout(this._rvT2); clearTimeout(this._rvT3); try { this._io && this._io.disconnect(); } catch (e) {} clearTimeout(this._sT); clearTimeout(this._tipT); clearTimeout(this._tipT2); try { document.removeEventListener('mouseover', this._tipH); document.removeEventListener('focusin', this._tipH); } catch (e) {} try { this._sIO && this._sIO.disconnect(); } catch (e) {} clearTimeout(this._intro); clearTimeout(this._introSafe); clearTimeout(this._gw1); clearTimeout(this._gw2); clearTimeout(this._gw3); try { document.removeEventListener('click', this._navClick, true); } catch (e) {} this._unlockScroll(); try { window.removeEventListener('resize', this._fitHero); window.removeEventListener('orientationchange', this._fitHero); clearTimeout(this._fitRaf); clearTimeout(this._fitT1); clearTimeout(this._fitT2); this._fitClear && this._fitClear(); } catch (e) {} clearTimeout(this._copy); clearTimeout(this._re); }
   _rv(rootsSel) {
     try {
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -980,7 +1023,7 @@ class Component extends DCLogic {
   }
   renderVals() {
     const s = this.state || {};
-    const intro = s.intro !== false;
+    const intro = !this._skipIntroOnce() && s.intro !== false;
     return {
       intro,
       introClass: intro ? 'intro' : '',
