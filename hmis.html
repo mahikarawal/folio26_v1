@@ -193,6 +193,10 @@ html{scroll-behavior:auto}
 .rv [data-rv]:not([data-in]){opacity:1}
 .rv [data-rv][data-in]{animation:none}
 }
+/* body text consolidation: 16px default body; overview paragraphs 18px on desktop */
+.lead,.body,.sr-t p,.imp-p{font-size:16px}
+#overview .lead,#overview .body{font-size:clamp(16px,calc(15.09px + .242vw),18px)}
+.dd .dd-sub{font-family:'DM Sans',system-ui,sans-serif;font-size:16px;letter-spacing:0;color:var(--ink)}
 </style>
 </helmet>
 <div class="page">
